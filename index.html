@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>健康の豆知識</title>
+<meta name="claude:search" content="ボタンを押すと、健康の豆知識がひとつ出てくるおとな向けのページです。睡眠、食事、運動など10のジャンルから選べ、公的機関などの出どころのリンクがつきます。押すたびに、さやに豆がたまります。">
+<meta name="description" content="ボタンを押すと、出どころのついた健康の豆知識がひとつ出てきます。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="健康の豆知識">
+<meta name="theme-color" content="#F4F6EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='17' rx='14' ry='11' fill='%238DB35A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{--bg:#F4F6EC;--card:#fff;--ink:#22302A;--sub:#55645B;--line:#D3DBC6;--green:#2F6B3A;--green-d:#214E2A;--pale:#E6EFD8;--pod:#8DB35A}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;font-size:18px;line-height:1.75;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;line-break:strict;word-break:auto-phrase}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #1E6FB8;outline-offset:2px}
+.scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#app{height:100%;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 28px;max-width:1120px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px}
+h1{font-size:24px;line-height:1.3}
+.sub-btn{min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;white-space:nowrap}
+#genres{grid-row:2/4;padding:4px 4px 12px}
+.g-head{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px}
+.g-head h2{font-size:18px}
+#g-toggle{display:none}
+#g-state{font-size:15px;color:var(--sub);line-height:1.5;padding-bottom:8px}
+#chips{display:grid;grid-template-columns:1fr;gap:8px}
+.chip{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);text-align:left;font-size:17px;line-height:1.3}
+.chip i{flex:none;width:18px;height:14px;border-radius:9px 9px 8px 8px/8px 8px 6px 6px;background:var(--c)}
+.chip b{margin-left:auto;font-size:14px;color:#fff;visibility:hidden}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.chip[aria-pressed=true] i{box-shadow:0 0 0 2px #fff}
+.chip[aria-pressed=true] b{visibility:visible}
+#clear{min-height:44px;padding:0 12px;font-size:15px;color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#clear[hidden]{display:none}
+#stage{grid-column:2;grid-row:2;min-height:0;padding:4px}
+#card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:26px 30px;min-height:100%;display:flex;flex-direction:column}
+.tag{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--sub);flex-wrap:wrap;line-height:1.4}
+.tag i{width:20px;height:15px;border-radius:10px 10px 9px 9px/9px 9px 6px 6px;background:var(--c)}
+.tag em{font-style:normal;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:14px}
+#card h3{font-size:32px;line-height:1.45;margin:12px 0 12px;letter-spacing:.01em}
+#card h3 span{display:inline-block}
+.body{font-size:20px;max-width:32em}
+.do{background:var(--pale);border-radius:12px;padding:12px 18px;margin:18px 0 0;font-size:19px;line-height:1.65}
+.do b{display:block;font-size:15px;color:var(--green-d)}
+.note{font-size:15px;line-height:1.65;color:var(--sub);margin-top:14px}
+.src{margin-top:auto;padding-top:16px;font-size:15px;line-height:1.5;color:var(--sub)}
+.src a{display:flex;align-items:center;min-height:40px;color:#1D5C93;text-underline-offset:3px;word-break:normal;overflow-wrap:anywhere}
+.empty{margin:auto;text-align:center;padding:10px}
+.empty svg{width:min(260px,60%);height:auto}
+.empty p{font-size:21px;margin-top:10px}
+#more{grid-column:2;grid-row:2;align-self:end;justify-self:center;z-index:2;min-height:38px;padding:0 18px;margin-bottom:6px;border-radius:19px;background:#fff;border:1.5px solid var(--green);color:var(--green);font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(34,48,42,.18)}
+#more[hidden]{display:none}
+#dock{grid-column:2;grid-row:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 4px 0}
+#go{min-height:76px;border-radius:20px;background:#CFE3B0;color:#1F4A28;font-size:25px;font-weight:700;box-shadow:0 5px 0 #A9C67B;transition:transform .08s,box-shadow .08s;margin-bottom:6px}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 #A9C67B}
+#live{grid-column:1/-1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--green);font-size:16px;font-weight:700}
+#live[hidden]{display:none}#live:disabled{color:var(--sub)}
+#dock.has-live{row-gap:8px}
+#back{min-height:56px;padding:0 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-size:16px}
+#back:disabled{color:#9AA59D;cursor:default}
+#pod{width:150px;text-align:center;font-size:14px;line-height:1.3;color:var(--sub)}
+#pod svg{width:150px;display:block}
+#dlg{position:fixed;inset:0;background:rgba(28,42,33,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+#dlg[hidden]{display:none}
+.box:focus{outline:none}
+.box{background:var(--card);border-radius:18px;max-width:720px;width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.box .in{padding:22px 26px 8px;min-height:0}
+.box h2{font-size:23px;margin-bottom:12px;line-height:1.4}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps svg{width:100%;height:auto;background:var(--bg);border-radius:12px;display:block;margin-bottom:8px}
+.steps li{font-size:16px;line-height:1.6}
+.about{font-size:15px;line-height:1.7;color:var(--sub);margin:16px 0 8px}
+.about+.about{margin-top:0}
+.box .ft{padding:10px 26px 20px}
+#dlg-ok{width:100%;min-height:56px;border-radius:14px;background:#CFE3B0;color:#1F4A28;font-weight:700;font-size:20px}
+/* せまい画面：ジャンルはたたんでおく */
+@media (max-width:759px) and (orientation:portrait){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding-left:16px;padding-right:16px}
+header{padding-bottom:6px}
+#genres{grid-row:2;padding:0 0 8px;max-height:62vh}
+.g-head h2,#g-state{display:none}
+.g-head{min-height:0}
+#g-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:46px;padding:4px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;line-height:1.35;text-align:left}
+#g-toggle span{flex:1;min-width:0}
+#g-toggle svg{flex:none;width:16px;transition:transform .15s}
+.open #g-toggle svg{transform:rotate(180deg)}
+#chips{display:none;grid-template-columns:1fr 1fr;padding-top:8px}
+.open #chips{display:grid}
+.chip{font-size:16px;padding:4px 10px;gap:8px}
+.chip b{display:none}
+#stage{grid-column:1;grid-row:3;padding:0}
+#more{grid-column:1;grid-row:3}
+#dock{grid-column:1;grid-row:4;padding:10px 0 0}
+}
+@media (orientation:portrait) and (max-width:500px){
+h1{font-size:20px}
+body{font-size:17px}
+.sub-btn{padding:0 12px;font-size:15px}
+#card{padding:16px 18px;border-radius:16px}
+#card h3{font-size:24px;margin:8px 0}
+.body{font-size:17px}.do{font-size:17px;padding:10px 14px;margin-top:14px;line-height:1.6}
+.note{font-size:14px;margin-top:10px}.src{padding-top:10px;font-size:14px}
+.empty p{font-size:18px}
+#dock{grid-template-columns:auto minmax(0,1fr);gap:0 10px}
+#pod{grid-column:1/-1;grid-row:1;width:auto;display:flex;align-items:center;justify-content:center;gap:10px;padding-bottom:4px}
+#pod svg{width:96px}
+#go{min-height:62px;font-size:21px;border-radius:16px}
+#back{min-height:52px;padding:0 12px;font-size:15px}
+.box .in{padding:16px 18px 4px}.box .ft{padding:8px 18px 14px}
+.steps{grid-template-columns:1fr;gap:10px}
+.steps li{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;font-size:15px}
+.steps svg{margin:0}.box h2{font-size:20px;margin-bottom:8px}
+.about{font-size:14px;margin:12px 0 6px}
+}
+/* 背の低いスマホ：豆のさやを上に移して、文の場所を広げる */
+@media (orientation:portrait) and (max-width:500px) and (max-height:640px){
+#app{position:relative;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#pod{position:absolute;top:max(10px,env(safe-area-inset-top));right:100px;display:block;font-size:12px;padding:0}
+#pod svg{width:74px;margin:auto}#pod svg+span{display:block;line-height:1.2}
+.sub-btn{min-height:42px}h1{font-size:18px}
+#card{padding:12px 16px}#card h3{font-size:22px;margin:4px 0 6px;line-height:1.4}
+.body{font-size:16px;line-height:1.6}.do{font-size:16px;padding:8px 12px;margin-top:10px;line-height:1.5}
+.tag{font-size:14px}.note{font-size:14px;line-height:1.5}
+#go{min-height:56px}#back{min-height:48px}#dock{padding-top:8px}
+.steps{gap:6px}.steps li{grid-template-columns:92px 1fr;font-size:14px;line-height:1.5}.about{font-size:13px;line-height:1.55;margin:8px 0 4px}.box .in{padding-top:12px}
+}
+@media (orientation:landscape) and (max-height:500px){
+#app{grid-template-columns:200px minmax(0,1fr);gap:0 14px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+header{padding-bottom:4px}h1{font-size:18px}.sub-btn{min-height:38px;font-size:14px}
+.g-head h2{font-size:15px}.g-head{min-height:38px}#g-state{font-size:13px;padding-bottom:4px}
+#clear{min-height:38px;padding:0 4px;font-size:14px}
+.chip{min-height:40px;font-size:15px;padding:2px 10px;gap:8px}.chip b{display:none}
+#card{padding:12px 18px}#card h3{font-size:21px;margin:4px 0}
+.tag{font-size:14px}.body{font-size:16px;line-height:1.6}.do{font-size:16px;margin-top:8px;padding:6px 14px;line-height:1.5}.do b{font-size:13px}
+.note{font-size:13px;margin-top:6px}.src{padding-top:6px;font-size:13px}
+.empty svg{width:120px}.empty p{font-size:16px;margin-top:2px}
+#dock{padding-top:6px;gap:10px}#go{min-height:46px;font-size:19px;border-radius:14px;box-shadow:0 4px 0 #A9C67B;margin-bottom:4px}
+#dock.has-live{grid-template-columns:auto auto minmax(0,1fr) auto}#live{grid-column:2;grid-row:1;min-height:44px;font-size:13px;padding:0 8px}#dock.has-live #go{grid-column:3;grid-row:1;font-size:16px;white-space:nowrap}#dock.has-live #pod{grid-column:4;grid-row:1}
+#back{min-height:44px;padding:0 10px;font-size:14px}#pod{width:92px;font-size:12px}#pod svg{width:92px}
+.box .in{padding:12px 18px 2px}.box h2{font-size:18px;margin-bottom:6px}.steps li{font-size:13px;line-height:1.5}
+.about{font-size:13px;margin:8px 0 4px}.box .ft{padding:6px 18px 10px}#dlg-ok{min-height:44px;font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (orientation:landscape) and (max-height:500px){.steps svg{height:78px}}
+@media (max-width:350px){#pod span{display:none}#pod svg{width:58px}#pod{top:18px;right:98px}}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>健康の豆知識</h1><button class="sub-btn" id="help" type="button">使いかた</button></header>
+<section id="genres" class="scroll" aria-label="ジャンル">
+<div class="g-head"><h2>ジャンル</h2><button id="g-toggle" type="button" aria-expanded="false" aria-controls="chips"><span></span><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" fill="none" stroke="#2F6B3A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="clear" type="button" hidden>全部はずす</button></div>
+<p id="g-state"></p>
+<div id="chips"></div>
+</section>
+<main id="stage" class="scroll"><article id="card" aria-live="polite">
+<div class="empty"><svg viewBox="0 0 260 120" aria-hidden="true"><path d="M8 62C30 24 72 14 130 14s100 10 122 48c-18 34-62 48-122 48S26 96 8 62Z" fill="#8DB35A"/><path d="M24 63c22-24 56-32 106-32s84 8 106 32c-20 24-56 32-106 32S44 87 24 63Z" fill="#DCE9C2"/><ellipse cx="72" cy="63" rx="24" ry="21" fill="#A9C67B"/><ellipse cx="130" cy="63" rx="26" ry="23" fill="#A9C67B"/><ellipse cx="188" cy="63" rx="24" ry="21" fill="#A9C67B"/><circle cx="121" cy="60" r="3" fill="#22302A"/><circle cx="139" cy="60" r="3" fill="#22302A"/><path d="M124 69q6 5 12 0" fill="none" stroke="#22302A" stroke-width="2.4" stroke-linecap="round"/></svg>
+<p>ボタンを押すと、<br>豆知識がひとつ出てきます。</p></div>
+</article></main>
+<button id="more" type="button" hidden>つづきを見る</button>
+<div id="dock"><button id="back" type="button" disabled>ひとつ前</button><button id="go" type="button">豆知識を見る</button><div id="pod"></div><button id="live" type="button" hidden>その場で調べる</button></div>
+</div>
+<div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div class="box" tabindex="-1">
+<div class="in scroll"><h2 id="dlg-t">使いかた</h2>
+<ol class="steps">
+<li><svg viewBox="0 0 200 120" aria-hidden="true"><rect x="45" y="12" width="110" height="50" rx="8" fill="#fff" stroke="#D3DBC6" stroke-width="2"/><path d="M58 28h70M58 41h84M58 51h50" stroke="#A9B7A0" stroke-width="4" stroke-linecap="round"/><rect x="45" y="76" width="110" height="28" rx="9" fill="#CFE3B0"/><path d="M74 90h52" stroke="#1F4A28" stroke-width="5" stroke-linecap="round"/><circle cx="142" cy="98" r="11" fill="none" stroke="#C9574C" stroke-width="3"/><circle cx="142" cy="98" r="4" fill="#C9574C"/></svg><span>緑のボタンを押すと、豆知識がひとつ出ます。何度でも押せます。</span></li>
+<li><svg viewBox="0 0 200 120" aria-hidden="true"><g stroke="#D3DBC6" stroke-width="2"><rect x="30" y="14" width="140" height="26" rx="8" fill="#fff"/><rect x="30" y="47" width="140" height="26" rx="8" fill="#2F6B3A" stroke="#2F6B3A"/><rect x="30" y="80" width="140" height="26" rx="8" fill="#fff"/></g><ellipse cx="46" cy="27" rx="7" ry="6" fill="#6E7BB0"/><ellipse cx="46" cy="60" rx="7" ry="6" fill="#D98A3D" stroke="#fff" stroke-width="2"/><ellipse cx="46" cy="93" rx="7" ry="6" fill="#C9574C"/><path d="M62 27h50M62 93h66" stroke="#A9B7A0" stroke-width="4" stroke-linecap="round"/><path d="M62 60h58" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M140 60l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ジャンルはいくつでもえらべます。もう一度押すとはずれます。</span></li>
+<li><svg viewBox="0 0 200 120" aria-hidden="true"><rect x="22" y="22" width="76" height="76" rx="8" fill="#fff" stroke="#D3DBC6" stroke-width="2"/><path d="M34 40h48M34 54h40" stroke="#A9B7A0" stroke-width="4" stroke-linecap="round"/><path d="M34 82h46" stroke="#1D5C93" stroke-width="4" stroke-linecap="round"/><path d="M104 60h22m-8-8l8 8-8 8" fill="none" stroke="#2F6B3A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 50l24-14 24 14v6h-48zM140 60v28m12-28v28m12-28v28m12-28v28M134 94h48" fill="none" stroke="#55645B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg><span>青い文字を押すと、もとになった公的機関などのページが開きます。</span></li>
+</ol>
+<p class="about">公的機関や学会などのページをもとにした、<span id="n-all"></span>個の豆知識です（2026年12月に確認）。その後、もとの情報が変わることもあります。</p>
+<p class="about" id="about-live" hidden>「その場で調べる」は、Claudeがウェブを検索して作ります。人の確認を通っていないので、出どころのページも見てください。お使いのClaudeの利用枠を使います。</p>
+<p class="about">診断や治療の代わりにはなりません。治療中の方、気になる症状のある方は、医師などに相談してください。</p>
+</div><div class="ft"><button id="dlg-ok" type="button">はじめる</button></div></div></div>
+<script>
+// 出どころ（name, 発行元, url）。確認日は 2026年12月29日
+const SRC={
+sleepG:["健康づくりのための睡眠ガイド2023","厚生労働省","https://www.mhlw.go.jp/content/001305530.pdf"],
+sleepC:["睡眠チェックシート（睡眠ガイド2023準拠）","厚生労働省の委託事業","https://e-kennet.mhlw.go.jp/pdf/advice-sleep.pdf"],
+veg:["野菜1日350gで健康増進","厚生労働省","https://kennet.mhlw.go.jp/information/information/food/e-03-015.html"],
+salt:["栄養・食生活と高血圧","厚生労働省","https://kennet.mhlw.go.jp/information/information/food/e-02-002.html"],
+fruit:["果物1日200gのすすめ","厚生労働省","https://kennet.mhlw.go.jp/information/information/food/e-01-003.html"],
+fiber:["食物繊維","厚生労働省","https://kennet.mhlw.go.jp/information/information/dictionary/food/ye-016.html"],
+snack:["お菓子や間食の取り入れ方","厚生労働省","https://kennet.mhlw.go.jp/information/information/food/e-03-002.html"],
+calc:["カルシウム","厚生労働省","https://kennet.mhlw.go.jp/information/information/dictionary/food/ye-042.html"],
+act:["身体活動・運動ガイド2023（成人版）","厚生労働省","https://www.mhlw.go.jp/content/001195866.pdf"],
+muscle:["身体活動・運動ガイド2023（筋力トレーニング）","厚生労働省","https://www.mhlw.go.jp/content/001195869.pdf"],
+st1:["ストレッチングの実際","厚生労働省","https://kennet.mhlw.go.jp/information/information/exercise/s-04-007.html"],
+st2:["ストレッチングの効果","厚生労働省","https://kennet.mhlw.go.jp/information/information/exercise/s-04-006.html"],
+vdt:["情報機器作業における労働衛生管理のためのガイドライン","厚生労働省","https://jsite.mhlw.go.jp/tokyo-roudoukyoku/content/contents/001751084.pdf"],
+back:["職場における腰痛予防対策指針","厚生労働省","https://www.mhlw.go.jp/content/11303000/001376471.pdf"],
+breath:["日々のストレスに負けないコツ","厚生労働省","https://www.mhlw.go.jp/kokoro/youth/mobile/mente/mente3.xhtml"],
+self:["ストレスチェックを受けた後のセルフケア","厚生労働省 こころの耳","https://kokoro.mhlw.go.jp/aftersc-selfcare/"],
+selfE:["15分でわかるセルフケア","厚生労働省 こころの耳","https://kokoro.mhlw.go.jp/selfcare/"],
+giga:["ギガっこ デジたん！","日本眼科医会","https://www.gankaikai.or.jp/info/giga_manual.pdf"],
+dry:["ドライアイに悩む方へ","日本眼科医会","https://www.gankaikai.or.jp/health/52/index.html"],
+fundus:["40歳を過ぎたら受けよう！！眼底検査","日本眼科医会","https://www.gankaikai.or.jp/health/63/index.html"],
+uv:["紫外線環境保健マニュアル2020","環境省","https://www.env.go.jp/content/900410650.pdf"],
+cogni:["認知症予防運動プログラム「コグニサイズ」","国立長寿医療研究センター","https://www.ncgg.go.jp/hospital/kenshu/kenshu/27-4.html"],
+daily:["日常的な活動と認知症予防","国立長寿医療研究センター","https://www.ncgg.go.jp/ri/labo/12.html"],
+floss:["なぜ？なに？歯医者さん","日本歯科医師会","https://www.jda.or.jp/hanogakko/vol74/nazenani.html"],
+fluo:["フッ化物配合歯磨剤","厚生労働省","https://kennet.mhlw.go.jp/information/information/teeth/h-02-007.html"],
+inter:["歯間部清掃（デンタルフロス・歯間ブラシ）","厚生労働省","https://kennet.mhlw.go.jp/information/information/teeth/h-03-008.html"],
+perioC:["歯周疾患の自覚症状とセルフチェック","厚生労働省","https://kennet.mhlw.go.jp/information/information/teeth/h-03-003.html"],
+perioB:["口腔の健康状態と全身的な健康状態の関連","厚生労働省","https://kennet.mhlw.go.jp/information/information/teeth/h-01-006.html"],
+perioP:["歯周病の予防と治療","厚生労働省","https://kennet.mhlw.go.jp/information/information/teeth/h-03-006.html"],
+oral:["オーラルフレイル対策のための口腔体操","日本歯科医師会","https://www.jda.or.jp/oral_frail/gymnastics/"],
+dryskin:["老人性乾皮症","長寿科学振興財団 健康長寿ネット","https://www.tyojyu.or.jp/net/byouki/hifushikkan/rojinseikampisho.html"],
+atopy:["アトピー性皮膚炎","日本アレルギー学会 アレルギーポータル","https://allergyportal.jp/knowledge/atopic-dermatitis/"],
+bath:["冬の入浴中の事故に要注意！","政府広報オンライン","https://www.gov-online.go.jp/useful/article/202111/1.html"],
+ari:["急性呼吸器感染症（ARI）総合対策に関するQ&A","厚生労働省","https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/kenkou/kekkaku-kansenshou/infulenza/QA2025.html"],
+pollen:["花粉症環境保健マニュアル2022","環境省","https://www.env.go.jp/content/900406385.pdf"],
+heat:["熱中症予防のポイント","政府広報オンライン","https://www.gov-online.go.jp/useful/article/201206/2.html"],
+heatM:["熱中症を防ぐためには","環境省","https://www.wbgt.env.go.jp/pdf/envman/3-1.pdf"],
+food:["家庭でできる食中毒予防の6つのポイント","厚生労働省","https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/syokuchu/01_00006.html"],
+water:["「健康のため水を飲もう」推進運動","環境省","https://www.env.go.jp/water/water_supply/nomou/index.html"]
+};
+// ジャンル（名前, 豆の色）
+const GENRE={
+sleep:["睡眠","#6E7BB0"],food:["食事・栄養","#D98A3D"],move:["運動・筋トレ","#C9574C"],
+stretch:["ストレッチ・姿勢","#5B9E8C"],mind:["心とストレス","#B4739B"],eye:["目と脳","#4C8FBF"],
+tooth:["歯と口","#8C8F3F"],skin:["肌","#E0A79A"],season:["季節の健康","#7FA650"],water:["水分補給","#5FB3C9"]};
+const N_WATER="腎臓や心臓などの治療中で、水分の量を医師に指示されている方は、その指示を優先してください。";
+const N_FOOD="食事について医師などから指示を受けている方は、その指示を優先してください。";
+const N_MOVE="痛みや持病のある方は、無理をせず、先に医師に相談してください。";
+const WIN=[11,12,1,2,3,4],SPR=[2,3,4],SUM=[6,7,8,9];
+// g:ジャンル t:見出し（|は改行してよい所） b:説明 d:今日のひとつ s:出どころ n:注意 m:合う月 p:時期の名前
+const FACTS=[
+{g:"sleep",t:"大人の睡眠は、|まず6時間以上が目安",b:"ちょうどよい長さには個人差があります。そのうえで、国のガイドは6時間以上を目安にしています。",d:"起きる時刻から逆算して、今夜の寝る時刻を決めてみる。",s:["sleepG"]},
+{g:"sleep",t:"「寝だめ」は、|じつはできない",b:"眠りを前もってためておくことはできません。休日だけ長く眠るときは、平日の睡眠が足りていない可能性があります。",d:"休日の朝寝坊より、平日の夜に少し早く寝てみる。",s:["sleepG","sleepC"]},
+{g:"sleep",t:"おふろは、|寝る1〜2時間前がねらい目",b:"体を温めてから寝床に入ると、そのあと熱が逃げていき、寝つきやすくなると期待されています。",d:"寝たい時刻の1〜2時間前に、おふろを済ませてみる。",s:["sleepG"]},
+{g:"sleep",t:"朝の光は、|体内時計のリセットボタン",b:"起きてから朝日を浴びると体内時計が整い、頭も目覚めやすくなります。",d:"起きたら、まずカーテンを開ける。",s:["sleepG"]},
+{g:"sleep",t:"夕方からのカフェインは、|少しでも眠りにひびく",b:"少ない量でも、寝つきが悪くなったり、眠りが浅くなったりする原因になります。",d:"夕方からの一杯を、カフェインの入っていない飲み物に替えてみる。",s:["sleepC"]},
+{g:"sleep",t:"寝酒の「寝つきのよさ」は、|続けるとうすれる",b:"習慣になると、寝つきをよくする効果はだんだん弱まります。眠りの質が悪くなる可能性もあります。",d:"寝る前の一杯を、少し減らしてみる。",s:["sleepC","sleepG"],n:"毎日の寝酒を急にやめると、眠れなくなることがあります。少しずつ減らすか、医療機関に相談してください。"},
+{g:"sleep",t:"眠れない夜は、|眠くなってから寝床へ",b:"無理に眠ろうとせず、眠気がきてから寝床に入るほうが、寝つきやすくなります。",d:"眠くないときは、寝床の外でゆったり過ごしてみる。",s:["sleepG"]},
+{g:"sleep",t:"よい眠りのために、|スマホは寝室の外へ",b:"寝室にスマホやタブレットを持ちこまず、できるだけ暗くすることが、よい睡眠につながります。",d:"今夜は、スマホの充電場所を寝室の外にしてみる。",s:["sleepG"]},
+
+{g:"food",t:"野菜は、|平均で「あと1皿と少し」足りない",b:"目標は1日350g、大人の平均は約256gです。野菜料理1皿には、約70g入っています。",d:"いつもの食事に、野菜の小皿をひとつ足してみる。",s:["veg"],n:N_FOOD},
+{g:"food",t:"葉物野菜は、|加熱するとかさが減る",b:"キャベツなどは、ゆでたり電子レンジで温めたりすると、小さくなって食べやすくなります。",d:"今日の葉物を、レンジで温めて食べてみる。",s:["veg"]},
+{g:"food",t:"めん類の汁を残すと、|塩分を2〜3g減らせる",b:"食塩の目標は1日に男性7.5g未満、女性6.5g未満です。汁を残すだけで、大きく近づきます。",d:"次のラーメンやうどんは、汁を残してみる。",s:["salt"]},
+{g:"food",t:"果物の目標200gは、|みかんなら2個くらい",b:"りんごなら1個、バナナなら2本ほどです。大人の平均は約93gで、目標の半分に届いていません。",d:"おやつを、果物に替えてみる。",s:["fruit"],n:N_FOOD},
+{g:"food",t:"食物繊維は、|野菜のほかにもたくさん",b:"穀類、いも、豆、きのこ、海藻、果物にも含まれます。おなかの調子を整える効果が期待できます。",d:"みそ汁に、きのこか海藻を足してみる。",s:["fiber"]},
+{g:"food",t:"お菓子は、|1日200kcalくらいが目安",b:"食べすぎた日があっても大丈夫です。次の日を少なめにするなど、何日かで調整できます。",d:"お菓子の袋の裏で、エネルギーの数字を見てみる。",s:["snack"],n:N_FOOD},
+{g:"food",t:"カルシウムは、|ビタミンDと仲間",b:"ビタミンDが足りないと、カルシウムの吸収が悪くなります。カルシウムは牛乳や乳製品、小魚に多く含まれます。",d:"乳製品か小魚を、今日の一品に入れてみる。",s:["calc"],n:N_FOOD},
+{g:"food",t:"朝ごはんも、|体内時計を整える",b:"朝食を抜くと体内時計が遅れやすく、夜の寝つきが悪くなるとされています。",d:"明日の朝に食べるものを、今夜のうちに用意しておく。",s:["sleepC","sleepG"]},
+
+{g:"move",t:"「あと10分」動くだけでも、|意味がある",b:"1日の活動を10分増やすと、生活習慣病になるリスクや死亡のリスクが約3％下がると推測されています。",d:"帰り道を少しだけ遠回りしてみる。",s:["act"],n:N_MOVE},
+{g:"move",t:"1日の目安は、|歩いて約8,000歩",b:"歩くくらいの活動を1日60分以上、がすすめられています。2019年の調査では、大人の平均は約6,300歩でした。",d:"スマホなどで、今日の歩数を見てみる。",s:["act"],n:N_MOVE},
+{g:"move",t:"筋トレに、|道具はいらない",b:"腕立て伏せのように、自分の体重を使う運動も立派な筋トレです。",d:"できる回数だけ、腕立て伏せをしてみる。壁に手をついてもよい。",s:["muscle"],n:N_MOVE},
+{g:"move",t:"筋トレは、|毎日しなくてよい",b:"すすめられているのは週2〜3日です。しっかり休む日をつくることも大切とされています。",d:"今週の「筋トレの日」と「休む日」を決めてみる。",s:["muscle"],n:N_MOVE},
+{g:"move",t:"筋トレは、|筋肉のためだけではない",b:"筋トレをしている人は、していない人より死亡や、心臓・血管の病気などのリスクが10〜17％低いという報告があります。",d:"歩くだけの日に、短い筋トレをひとつ足してみる。",s:["muscle"],n:N_MOVE},
+{g:"move",t:"力を入れるときこそ、|息を止めない",b:"息をこらえると、血圧が急に上がることがあります。",d:"声に出して数えながら、筋トレをしてみる。",s:["muscle"],n:N_MOVE},
+{g:"move",t:"座りっぱなしは、|30分ごとにひと区切り",b:"座る時間が長いほど死亡リスクが高く、30分ごとなど、こまめに中断することが大切だと報告されています。",d:"30分たったら、一度立ち上がってみる。",s:["act"]},
+{g:"move",t:"歩くことは、|眠りの助けにもなる",b:"ウォーキングなどの運動は、寝つきをよくし、深い睡眠を増やすと報告されています。",d:"日中に少し歩く。寝る直前のはげしい運動はひかえる。",s:["sleepG"],n:N_MOVE},
+
+{g:"stretch",t:"ストレッチは、|20秒以上かけて",b:"はじめの5〜10秒は、ちょうどよい伸び具合を探す時間です。そこからゆっくり伸ばします。",d:"ふくらはぎを、20秒数えながら伸ばしてみる。",s:["st1"],n:N_MOVE},
+{g:"stretch",t:"痛いほど伸ばすと、|かえって逆効果",b:"強く伸ばしすぎると、筋肉が反射的にかたくなり、効果が下がります。",d:"「痛くなく、気持ちよい」ところで止めてみる。",s:["st1"],n:N_MOVE},
+{g:"stretch",t:"ストレッチ中は、|呼吸を止めない",b:"おなかを圧迫する動きでは息が止まりやすく、血圧が上がることがあります。",d:"ゆっくり深く息をしながら、体を伸ばしてみる。",s:["st1"],n:N_MOVE},
+{g:"stretch",t:"全身を30分伸ばすと、|心拍数が下がる",b:"全身を順番に伸ばした前と後を比べると、心拍数の低下など、体がくつろいだときの変化が見られます。",d:"時間のある夜に、全身をゆっくり伸ばしてみる。",s:["st2"],n:N_MOVE},
+{g:"stretch",t:"いすには、|深く座るのが基本",b:"背もたれに背中をつけ、足の裏全体を床につけた姿勢が基本とされています。",d:"今、足の裏が床についているか確かめてみる。",s:["vdt"]},
+{g:"stretch",t:"画面の上のはしは、|目の高さか少し下",b:"仕事で画面を使うときの、国のガイドラインにある目安です。目からの距離は、およそ40cm以上です。",d:"画面の高さと距離を、一度見直してみる。",s:["vdt"]},
+{g:"stretch",t:"床の荷物は、|腰ではなくひざで持つ",b:"片足を少し前に出し、ひざを曲げて腰を落とします。荷物をかかえたら、ひざを伸ばして立ち上がります。",d:"次に物を拾うとき、先にひざを曲げてみる。",s:["back"]},
+{g:"stretch",t:"ストレッチに、|はずみはつけない",b:"腰痛の予防では、息をゆっくり吐きながら、反動をつけずに伸ばすのがポイントとされています。",d:"「ふーっ」と吐きながら、ゆっくり伸ばしてみる。",s:["back"],n:N_MOVE},
+
+{g:"mind",t:"緊張したら、|3秒で吐いて3秒で吸う",b:"おなかに手を当て、口からゆっくり吐き、鼻から吸います。5〜10分ほどくり返す呼吸法です。",d:"まず3回だけ、おなかで呼吸してみる。",s:["breath"],n:"苦しくなったら、すぐにやめてください。"},
+{g:"mind",t:"もやもやは、|書き出すと見えてくる",b:"自分を責めすぎるなど、考え方のクセを書いたり話したりすると、自分の傾向に気づきやすくなります。",d:"気になっていることを、紙に1行だけ書いてみる。",s:["self"]},
+{g:"mind",t:"息が上がらない運動が、|ストレスを軽くする",b:"軽めの有酸素運動には、ストレスを減らす効果があります。慣れていない方は、今より10分長く歩くことからで十分です。",d:"外に出て、気持ちのよい速さで歩いてみる。",s:["self"],n:N_MOVE},
+{g:"mind",t:"話すだけで、|気持ちが整理されることも",b:"友人や知人と話すうちに不安やイライラが整理され、解決の糸口が見えることがあります。",d:"話しやすい人に、短い連絡をしてみる。",s:["selfE"],n:"つらさが続くときは、ひとりで抱えず、医療機関や相談窓口に話してみてください。"},
+{g:"mind",t:"「推し活」も、|国がすすめるストレス対策",b:"厚生労働省のサイトでは、趣味や推し活など、仕事を忘れて楽しめる時間を持つことをすすめています。",d:"好きなことをする時間を、今日の予定に入れてみる。",s:["self"]},
+{g:"mind",t:"寝不足の日は、|午後の早めに短い昼寝",b:"30分以内の短い昼寝が効果的とされています。長く眠ると、夜の眠りのさまたげになります。",d:"昼寝の前に、アラームをかけておく。",s:["self","sleepG"]},
+{g:"mind",t:"大きな悩みは、|小さく分けてから",b:"ストレスの原因を分けて整理し、解決策のうち、実行しやすいものから試す方法がすすめられています。",d:"悩みをひとつ選び、すぐできることを1つ書いてみる。",s:["self"]},
+{g:"mind",t:"ストレスのサインは、|心だけに出るとは限らない",b:"体の調子や、ふだんの行動にも表れます。早く気づくことが、手当ての第一歩です。",d:"肩、おなか、眠り。今の体の調子を確かめてみる。",s:["selfE"],n:"つらさが続くときは、ひとりで抱えず、医療機関や相談窓口に話してみてください。"},
+
+{g:"eye",t:"30分画面を見たら、|20秒だけ遠くを見る",b:"日本眼科医会が、学校で端末を使う子ども向けにすすめている休み方です。大人の休憩の目印にもなります。",d:"今、窓の外を20秒ながめてみる。",s:["giga"]},
+{g:"eye",t:"画面の仕事は、|1時間続ける前にひと休み",b:"国のガイドラインでは、続けるのは1時間までとし、次に始めるまでに10〜15分、画面から離れるよう示しています。",d:"1時間たつ前に、画面を見ない用事をはさんでみる。",s:["vdt"]},
+{g:"eye",t:"エアコンの風は、|目もかわかす",b:"風を直接受ける場所や乾いた部屋は、ドライアイによくないとされています。",d:"顔に風が当たっていないか、確かめてみる。",s:["dry"]},
+{g:"eye",t:"緑内障は、|40歳以上の20人に1人",b:"初期には、ほとんどの人が見え方の変化に気づかないといわれます。眼底検査は、早く見つけるのに役立ちます。",d:"最後に目の検査を受けた時期を、思い出してみる。",s:["fundus"]},
+{g:"eye",t:"まぶたのふちには、|涙の油を出すところがある",b:"「マイボーム腺」といい、温めると油の出がよくなります。ドライアイにも役立つことが知られています。",d:"熱すぎない温かいタオルを、閉じた目にのせてみる。",s:["dry"],n:"充血して熱っぽいときは、温めずに軽く冷やすと和らぐとされています。症状が続くときは眼科へ。"},
+{g:"eye",t:"日ざしの対策は、|目にも効く",b:"目に入る紫外線は、帽子で約20％、紫外線を防ぐサングラスや眼鏡なら最大90％減らせます。",d:"持っている眼鏡に、UVカットがあるか見てみる。",s:["uv"]},
+{g:"eye",t:"頭の体操は、|たまに間違えるくらいがよい",b:"運動しながら計算やしりとりをする「コグニサイズ」は、認知症予防を目的に作られました。上手になることは目的ではありません。",d:"足ぶみをしながら、しりとりをしてみる。",s:["cogni"],n:"転ばないように、安全な場所で行ってください。"},
+{g:"eye",t:"人とのやりとりは、|脳の健康と関係がありそう",b:"家族や友人と毎日会ったり連絡したりする高齢者は、週1回未満の人より認知症が少なかったという調査があります。",d:"家族か友人に、ひとこと連絡してみる。",s:["daily"],n:"関連を示した調査で、これだけで防げるという意味ではありません。"},
+
+{g:"tooth",t:"歯ブラシだけで落ちる|歯と歯の間の汚れは、約6割",b:"デンタルフロスを一緒に使うと、約9割まで落とせるといわれています。",d:"今夜の歯みがきに、フロスを足してみる。",s:["floss"]},
+{g:"tooth",t:"歯みがきのあとの|うがいは、1回でよい",b:"フッ素入りの歯みがき剤は、軽くはき出し、少ない水で1回だけすすぐ使い方がすすめられています。",d:"今夜は、少しの水で1回だけすすいでみる。",s:["fluo"]},
+{g:"tooth",t:"歯みがき剤は、|思ったよりたっぷり",b:"大人は、フッ素濃度1,400〜1,500ppmのものを、歯ブラシ全体（1.5〜2cm）につけるのが目安です。",d:"歯みがき剤の箱で、フッ素の濃度を見てみる。",s:["fluo"]},
+{g:"tooth",t:"歯周病は、|はじめは気づきにくい",b:"朝の口のねばつき、歯みがきのときの出血、口臭などがあれば、歯周病の可能性があります。",d:"鏡で、歯ぐきの色とはれを見てみる。",s:["perioC"],n:"当てはまるものがあれば、歯科で調べてもらうと安心です。"},
+{g:"tooth",t:"歯周病と糖尿病は、|おたがいに影響する",b:"歯周病は全身の病気と関連があると報告され、なかでも糖尿病とは、両方向の関係があるといわれています。",d:"次の歯科検診の予定を、考えてみる。",s:["perioB"]},
+{g:"tooth",t:"歯石は、|自分では取れない",b:"歯科で定期的に取ってもらうことが必要です。毎日の歯みがきと合わせて、歯周病の予防になります。",d:"最後に歯石を取った時期を、思い出してみる。",s:["perioP"]},
+{g:"tooth",t:"よくかむ目安は、|一口30回",b:"かむ力を保つための食べ方のひとつです。一口ごとに箸を置く、画面を見ながら食べない、という工夫もあります。",d:"最初の一口だけ、30回かんでみる。",s:["oral"]},
+{g:"tooth",t:"歯間ブラシは、|すき間より少し小さめ",b:"大きすぎると、歯や歯ぐきを痛めることがあります。すき間のせまい所には、フロスが向いています。",d:"使っている歯間ブラシのサイズを確かめてみる。",s:["inter"]},
+
+{g:"skin",t:"保湿は、|おふろのあと5分以内に",b:"入浴後すぐ、肌が少ししめっているうちに塗るのが効果的とされています。",d:"保湿剤を、脱衣所に置いてみる。",s:["atopy","dryskin"],n:"かゆみや赤みが続くときは、皮膚科に相談してください。"},
+{g:"skin",t:"かさつく肌に、|ナイロンタオルは強すぎる",b:"乾燥しやすい肌では、たわしやナイロンタオルでこすることを避けるようすすめられています。",d:"今夜は、泡でやさしく洗ってみる。",s:["dryskin"]},
+{g:"skin",t:"熱いおふろと長湯は、|乾いた肌の敵",b:"乾燥しやすい肌では、熱すぎるお湯と長すぎる入浴は避けるようすすめられています。",d:"おふろの温度を、少し下げてみる。",s:["dryskin"]},
+{g:"skin",t:"顔の日焼け止めは、|同じ量を2回塗る",b:"1回の目安は、液状なら一円玉1個分の広さ、クリーム状ならパール粒1個分です。もう一度、同じ量を重ねます。",d:"いつもの量と、目安の量をくらべてみる。",s:["uv"]},
+{g:"skin",t:"日焼け止めは、|2〜3時間おきに塗り直す",b:"皮膚の上にあってはじめて効くものなので、落ちた分を足すことが大切です。",d:"出かけるかばんに、日焼け止めを入れておく。",s:["uv"]},
+{g:"skin",t:"うすぐもりでも、|紫外線は8割以上届く",b:"うすい雲は、紫外線の80％以上を通します。",d:"くもりの日も、帽子か日傘を持ってみる。",s:["uv"]},
+{g:"skin",t:"日かげでも、|紫外線は半分ほどある",b:"空気の中で散らばった紫外線が届くため、日かげでもゼロにはなりません。",d:"日かげで長く過ごす日も、日焼け止めを塗ってみる。",s:["uv"]},
+{g:"skin",t:"服で日焼けを防ぐなら、|織り目のつまった生地",b:"色の濃い服のほうが紫外線を通しにくい一方で、熱はためやすくなります。暑い日は無理のない色がよさそうです。",d:"上着を光にすかして、生地のつまり具合を見てみる。",s:["uv"]},
+
+{g:"season",m:WIN,p:"冬",t:"おふろは41度以下、|10分までが目安",b:"冬に増える、入浴中の事故を防ぐための目安です。",d:"今夜、おふろの設定温度を確かめてみる。",s:["bath"],n:"食事のすぐあと、お酒のあと、睡眠薬などをのんだあとの入浴は避けてください。"},
+{g:"season",m:WIN,p:"冬",t:"おふろの前に、|脱衣所を暖める",b:"高齢者が浴槽でおぼれて亡くなる数は、2021年の統計で、交通事故の約2倍でした。11月から4月に多く起きています。",d:"入る前に、脱衣所と浴室を暖めてみる。",s:["bath"],n:"家族がいるときは、入る前にひと声かけると安心です。"},
+{g:"season",m:[11,12,1,2,3],p:"冬",t:"冬の部屋の湿度は、|50〜60％が目安",b:"空気が乾きやすい室内で、加湿器などを使って湿度を保つことは、かぜなどの感染症の予防に効果的とされています。",d:"部屋の湿度を、一度はかってみる。",s:["ari"]},
+{g:"season",m:[10,11,12,1,2,3],p:"秋・冬",t:"石けんの手洗いは、|ウイルスを流し落とす",b:"流水と石けんで洗うと、手についた病原体を取り除けます。すぐ洗えないときは、アルコールの手指消毒も効果があります。",d:"帰ったら、最初に手を洗う。",s:["ari"]},
+{g:"season",m:SPR,p:"春",t:"花粉が多いのは、|昼前後と夕方",b:"スギ花粉は、飛び始めてから7〜10日ほどたつと、量が増えてきます。",d:"買い物や散歩を、花粉の少ない時間にずらしてみる。",s:["pollen"]},
+{g:"season",m:SPR,p:"春",t:"換気は、|窓10cmとレースのカーテンで",b:"この工夫で、部屋に入る花粉をおよそ4分の1に減らせます。",d:"窓を開ける前に、レースのカーテンを閉めてみる。",s:["pollen"]},
+{g:"season",m:SPR,p:"春",t:"ウールの上着は、|花粉がつきやすい",b:"綿や化学繊維とくらべて花粉がつきやすく、家の中に持ちこみやすいとされています。",d:"花粉の日の上着を、つるっとした生地にしてみる。",s:["pollen"]},
+{g:"season",m:[4,5,6],p:"初夏",t:"体が暑さに慣れるには、|2週間ほど",b:"1日30分ほど、少しきついくらいのウォーキングなどを続けると、汗をかきやすい体になっていきます。",d:"本格的に暑くなる前に、軽く汗をかく日をつくる。",s:["heatM"],n:N_MOVE},
+{g:"season",m:SUM,p:"夏",t:"夏のエアコンは、|28度以下・湿度60％以下に",b:"設定温度の目安です。熱中症は室内でも起こるので、冷房をがまんしすぎないことが大切です。",d:"部屋に温度計を置いてみる。",s:["heat"]},
+{g:"season",m:SUM,p:"夏",t:"食中毒の菌は、|15〜20分で2倍になることも",b:"O157という菌は、室温でもこの速さで増えます。調理の前も後も、室温に長く置かないことが大切です。",d:"買い物から帰ったら、すぐ冷蔵庫に入れる。",s:["food"]},
+{g:"season",m:[5,6,7,8,9,10],p:"暑い時期",t:"冷蔵庫の中身は、|7割くらいが目安",b:"詰めすぎに注意し、10度以下に保つのが目安です。食中毒の予防に役立ちます。",d:"冷蔵庫の中を、ひとつ片づけてみる。",s:["food"]},
+
+{g:"water",t:"のどがかわいたら、|もう水分が足りないサイン",b:"のどのかわきは、脱水が始まっている証拠とされています。かわく前に飲むことが大切です。",d:"今、ひと口飲んでみる。",s:["water"],n:N_WATER},
+{g:"water",t:"足りない水分は、|コップであと2杯",b:"多くの人は水分が不足気味です。平均すると、あと2杯で1日に必要な量をだいたい満たせるとされています。",d:"いつもの生活に、コップ1杯を足してみる。",s:["water"],n:N_WATER},
+{g:"water",t:"目覚めの一杯、|寝る前の一杯",b:"寝る前後は、水分が不足しやすいときです。枕元に水を置いて寝ることもすすめられています。",d:"今夜、枕元に水を置いてみる。",s:["water"],n:N_WATER},
+{g:"water",t:"おふろの前とあとは、|水分補給のタイミング",b:"入浴の前後は水分が不足しやすく、水を飲むことが大切とされています。",d:"おふろに行く前に、コップ1杯を用意する。",s:["water"],n:N_WATER},
+{g:"water",t:"お酒は、|水分補給にならない",b:"アルコールは尿の量を増やし、体の水分を外に出してしまいます。",d:"お酒の席では、水も一緒に頼んでみる。",s:["water"],n:N_WATER},
+{g:"water",t:"飲み物からとる水分は、|1日1.2Lが目安",b:"食事に含まれる水分とは別の量です。一度にたくさんではなく、こまめに飲むことがすすめられています。",d:"よく使うコップの大きさを確かめてみる。",s:["heatM"],n:N_WATER},
+{g:"water",t:"ふつうに過ごす日も、|約2.5Lの水が出ていく",b:"体重70kgの人が、穏やかな環境で1日を過ごした場合の目安です。食事や飲み物で、同じくらいの量を補っています。",d:"座って過ごす日も、飲み物を手元に置く。",s:["heatM"],n:N_WATER},
+{g:"water",t:"大汗をかいたら、|水と一緒に塩分も",b:"たくさん汗をかいたときは、スポーツドリンクや塩あめなどで、塩分も補うことがすすめられています。",d:"汗をかく予定の日は、かばんに塩あめを入れておく。",s:["heat"],n:N_WATER}
+];
+const $=id=>document.getElementById(id),K="kennko-mame-v1";
+const mem=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(mem))}catch(e){}};
+const now=new Date(),month=now.getMonth()+1,day=now.getFullYear()+"-"+month+"-"+now.getDate();
+if(!Array.isArray(mem.seen))mem.seen=[];
+if(mem.day!==day){mem.day=day;mem.pod=[]}
+if(!Array.isArray(mem.pod))mem.pod=[];
+const calm=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+const picked=new Set(),hist=[];let pos=-1;
+FACTS.forEach((f,i)=>{f.id=f.g+":"+f.t;f.i=i});
+const inSeason=f=>!f.m||f.m.includes(month);
+
+/* 次の1つを選ぶ。出ていない話から選び、ひと回りするまで同じ話は出さない */
+function pick(){
+  const last=hist.length?hist[hist.length-1]:null;
+  const base=FACTS.filter(f=>picked.size?picked.has(f.g):inSeason(f));
+  let left=base.filter(f=>!mem.seen.includes(f.id));
+  if(!left.length){
+    const ids=new Set(base.map(f=>f.id));
+    mem.seen=mem.seen.filter(x=>!ids.has(x));
+    const recent=new Set(hist.slice(-3).map(f=>f.id));
+    left=base.filter(f=>!recent.has(f.id));
+  }
+  const season=left.filter(inSeason);if(season.length)left=season;
+  if(last&&picked.size!==1){const o=left.filter(f=>f.g!==last.g);if(o.length)left=o}
+  // ジャンルが先、話はそのあと。話の多いジャンルにかたよらない
+  const gs=[...new Set(left.map(f=>f.g))],g=gs[Math.random()*gs.length|0];
+  const c=left.filter(f=>f.g===g);return c[Math.random()*c.length|0];
+}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function show(f,dir){
+  const c=$("card");c.textContent="";c.style.setProperty("--c",GENRE[f.g][1]);
+  const tag=el("p","tag");tag.append(el("i"),el("span",0,GENRE[f.g][0]));if(f.p)tag.append(el("em",0,f.p+(f.live?"話（人の確認なし）":"の話")));
+  const h=el("h3");f.t.split("|").forEach(x=>h.append(el("span",0,x)));
+  const d=el("p","do");d.append(el("b",0,"今日からできること"),f.d);
+  c.append(tag,h,el("p","body",f.b));if(f.d)c.append(d);
+  if(f.n)c.append(el("p","note",f.n));
+  const s=el("div","src","出どころ");
+  (f.links||f.s.map(k=>({title:SRC[k][1]+"「"+SRC[k][0]+"」",url:SRC[k][2]}))).forEach(x=>{const a=el("a",0,x.title||x.url);a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";s.append(a)});
+  c.append(s);$("stage").scrollTop=0;
+  if(!calm&&c.animate){c.getAnimations().forEach(a=>a.cancel());
+    c.animate([{opacity:.2,transform:dir<0?"translateX(-18px)":"translateY(-16px) scale(.97)"},{opacity:1,transform:"none"}],{duration:230,easing:"cubic-bezier(.2,.9,.3,1.15)"})}
+  more();
+  $("back").disabled=pos<=0;$("go").textContent=pos<hist.length-1?"ひとつ先へ":"つぎの豆知識";
+}
+/* 文が下に続くときだけ、知らせるボタンを出す */
+function more(){const s=$("stage");$("more").hidden=pos<0||$("genres").classList.contains("open")||s.scrollHeight-s.clientHeight-s.scrollTop<14}
+function next(){
+  closeGenres();
+  if(busy){stop();if(pos>=0){show(hist[pos],1);return}}
+  if(pos<hist.length-1){pos++;show(hist[pos],1);return}
+  const f=pick();hist.push(f);pos=hist.length-1;
+  mem.seen.push(f.id);mem.pod.push(f.g);save();show(f,1);drawPod(true);
+}
+function drawPod(pop){
+  const n=mem.pod.length,st=n?Math.floor((n-1)/5)*5:0,cur=mem.pod.slice(st);
+  let s='<svg viewBox="0 0 150 46" aria-hidden="true"><path d="M4 21C16 6 38 3 75 3s59 3 71 18c-10 17-34 22-71 22S14 38 4 21Z" fill="#8DB35A"/><path d="M12 22c12-10 32-13 63-13s51 3 63 13c-11 11-32 15-63 15s-52-4-63-15Z" fill="#DCE9C2"/>';
+  for(let i=0;i<5;i++)s+=`<ellipse class="${i===cur.length-1?"new":""}" cx="${29+i*23}" cy="23" rx="10" ry="9" fill="${cur[i]&&GENRE[cur[i]]?GENRE[cur[i]][1]:"#C6D8A4"}"/>`;
+  $("pod").innerHTML=s+'</svg><span>'+(n?"今日の豆 "+n+"つぶ":"今日の豆")+'</span>';
+  const e=$("pod").querySelector(".new");
+  if(pop&&e&&e.animate&&!calm){e.style.transformBox="fill-box";e.style.transformOrigin="center";e.animate([{transform:"translateY(-22px) scale(.4)"},{transform:"scale(1.2)",offset:.7},{transform:"none"}],{duration:300,easing:"ease-out"})}
+}
+function drawState(){
+  const names=[...picked].map(g=>GENRE[g][0]);
+  $("g-state").textContent=names.length?"えらんだジャンルから出ます。もう一度押すとはずれます。":"えらんでいないときは、全部のジャンルから出ます。";
+  $("g-toggle").querySelector("span").textContent=!names.length?"ジャンルをえらぶ（今は全部）":names.length<3?names.join("、"):names[0]+" ほか"+(names.length-1)+"つ";
+  $("clear").hidden=!names.length;
+  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",picked.has(b.dataset.g)));
+}
+function closeGenres(){$("genres").classList.remove("open");more();$("g-toggle").setAttribute("aria-expanded","false")}
+Object.keys(GENRE).forEach(g=>{const b=el("button","chip");b.type="button";b.dataset.g=g;b.style.setProperty("--c",GENRE[g][1]);b.append(el("i"),el("span",0,GENRE[g][0]),el("b",0,"選択中"));
+  b.onclick=()=>{picked.has(g)?picked.delete(g):picked.add(g);if(pos>=0){pos=hist.length-1;$("go").textContent="つぎの豆知識"}drawState()};$("chips").append(b)});
+$("clear").onclick=()=>{picked.clear();drawState()};
+$("g-toggle").onclick=()=>{$("g-toggle").setAttribute("aria-expanded",$("genres").classList.toggle("open"));more()};
+$("go").onclick=next;
+$("stage").addEventListener("scroll",more,{passive:true});addEventListener("resize",more);
+$("more").onclick=()=>$("stage").scrollBy({top:$("stage").clientHeight*.8,behavior:calm?"auto":"smooth"});
+$("back").onclick=()=>{if(busy){stop();if(pos>=0)show(hist[pos],-1)}else if(pos>0){pos--;show(hist[pos],-1)}};
+const openDlg=()=>{$("dlg").hidden=false;$("app").inert=true;document.querySelector(".box").focus({preventScroll:true})},shut=()=>{$("dlg").hidden=true;$("app").inert=false;mem.intro=1;save()};
+$("help").onclick=openDlg;$("dlg-ok").onclick=shut;
+$("dlg").onclick=e=>{if(e.target===$("dlg"))shut()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden)shut()});
+$("n-all").textContent=FACTS.length;
+drawPod();drawState();if(!mem.intro)openDlg();
+
+/* 拡大・はずみスクロールを止める（文が長いときのスクロールは残す） */
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{const s=e.target.closest&&e.target.closest(".scroll");if(e.touches.length>1||!s||s.scrollHeight<=s.clientHeight)e.preventDefault()},{passive:false});
+let tEnd=0;document.addEventListener("touchend",e=>{const t=Date.now();if(t-tEnd<300&&!(e.target.closest&&e.target.closest("button,a")))e.preventDefault();tEnd=t},{passive:false});
+/* その場で調べる。Claudeのアーティファクトで開いたときだけ使える（GitHub Pagesではボタンを出さない） */
+const OFFICIAL=/(\.go\.jp|\.lg\.jp|\.ac\.jp|\.or\.jp|(^|\.)who\.int|(^|\.)allergyportal\.jp)$/;
+let sample=null,busy=null;const liveSeen=[];
+const host=u=>{try{const x=new URL(u);return x.protocol==="https:"||x.protocol==="http:"?x.hostname:""}catch(e){return""}};
+(async()=>{try{const s=window.claude&&claude.use?await claude.use("sample"):null;
+  if(!s||!s.limits||!(await s.limits()).webSearch)return;
+  sample=s;$("live").hidden=false;$("about-live").hidden=false;$("dock").classList.add("has-live")}catch(e){}})();
+function prompt(genre){return`おとな向けの健康の豆知識を、ウェブ検索して1つだけ作ってください。
+ジャンル：${genre}。今は${month}月です。
+条件：
+- 出どころは日本の公的機関・学会・公的な研究機関（go.jp、lg.jp、ac.jp、or.jp）かWHOのページだけ。通販や企業の宣伝は使わない。
+- ページに書いてあることだけを書く。はっきりしないことは言い切らない。
+- 短くやさしい言葉。命令形は使わない。診断や治療の話はしない。
+- 次の話とは違う内容にする：${liveSeen.slice(-10).join(" / ")||"なし"}
+- urls には、実際に読んだページのURLだけを入れる。
+答えはJSONだけ。例：
+{"title":"朝の光は、体内時計のリセットボタン","body":"起きてから朝日を浴びると体内時計が整いやすくなります。","action":"起きたら、まずカーテンを開ける。","note":"","urls":["https://www.mhlw.go.jp/content/001305530.pdf"]}`}
+function message(head,text){const c=$("card");c.textContent="";const d=el("div","empty");d.append(el("p",0,head),el("p","note",text));c.append(d);$("stage").scrollTop=0;more()}
+function stop(){if(busy){busy.abort();busy=null;$("live").textContent="その場で調べる";$("live").disabled=false}}
+async function search(){
+  if(!sample||busy)return;closeGenres();
+  const keys=picked.size?[...picked]:Object.keys(GENRE),g=keys[Math.random()*keys.length|0];
+  const ctl=busy=new AbortController();
+  $("live").disabled=true;$("live").textContent="調べています…";$("back").disabled=pos<0;
+  message("「"+GENRE[g][0]+"」の話を調べています。","30秒から1分ほどかかります。「つぎの豆知識」を押すと、やめられます。");
+  try{
+    const res=await sample(prompt(GENRE[g][0]),{webSearch:true,model:"claude-sonnet-5-5",modelTier:"default",signal:ctl.signal,cache:false});
+    if(busy!==ctl)return;
+    const j=JSON.parse(res.text.match(/\{[\s\S]*\}/)[0]);
+    const found=res.sources||[];
+    // 検索で実際に出てきた公的なページだけを、出どころにする
+    const links=found.filter(s=>(j.urls||[]).includes(s.url)&&OFFICIAL.test(host(s.url))).slice(0,3);
+    if(!links.length||!j.title||!j.body){message("確かな出どころが見つかりませんでした。","たしかめられない話は、出さないようにしています。もう一度押すと、調べ直します。");return}
+    liveSeen.push(String(j.title));
+    const f={g,live:true,t:String(j.title),b:String(j.body),d:String(j.action||""),n:String(j.note||""),p:"その場で調べた",links};
+    hist.push(f);pos=hist.length-1;mem.pod.push(g);save();show(f,1);drawPod(true);
+  }catch(e){
+    if(busy!==ctl)return;
+    const why=e&&e.code==="rate_limited"?"Claudeの利用の上限に近いようです。時間をおいてから試してください。":e&&e.code==="not_granted"?"Claudeを使う許可がないと、調べられません。":"うまく調べられませんでした。「つぎの豆知識」は、いつでも使えます。";
+    message("今回は調べられませんでした。",why);
+  }finally{if(busy===ctl){busy=null;$("live").disabled=false;$("live").textContent="その場で調べる"}}
+}
+$("live").onclick=search;
+
+</script>
+</body>
+</html>
